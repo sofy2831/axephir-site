@@ -455,7 +455,7 @@ document.querySelectorAll('[data-demo-pending="true"]').forEach(function(btn){
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDDge3MOyroIzNYvVlN4FakG2Z5T0wZyEc",
@@ -482,16 +482,19 @@ if (form) form.addEventListener('submit', async event => {
     // Identité anonyme limitée à la création d'une demande, sans lecture publique.
     if (!auth.currentUser) await signInAnonymously(auth);
     const payload = {
-      profile: value('d-type'),
-      name: value('d-name'),
+      date: new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Paris' }),
+      profil: value('d-type'),
+      nom: value('d-name'),
       email: value('d-email'),
-      project: value('d-project'),
+      telephone: '',
+      origine: 'Site Axephir',
+      typeProjet: value('d-project'),
       budget: value('d-budget'),
-      delay: value('d-delay'),
+      delai: value('d-delay'),
       description: value('d-desc'),
-      status: 'Nouvelle demande',
-      origin: 'Site Axephir',
-      createdAt: serverTimestamp()
+      statut: 'Nouvelle demande',
+      dateRelance: '',
+      notes: ''
     };
     await addDoc(collection(db, 'demandes'), payload);
     form.reset();
