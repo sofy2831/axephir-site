@@ -398,7 +398,15 @@ footer{background:#061f3c;color:#c8d5e0;padding:25px 0}.footer{display:flex;just
 <div class="devis-grid"><div class="devis-field"><label for="d-type">Vous êtes *</label><select id="d-type" required=""><option value="Particulier">Particulier</option><option value="Professionnel">Professionnel / entreprise</option><option value="Association">Association</option></select></div>
 <div class="devis-field"><label for="d-name">Nom ou structure *</label><input autocomplete="name" id="d-name" maxlength="120" placeholder="Ex. : Martin Dupont" required=""/></div>
 <div class="devis-field"><label for="d-email">Email *</label><input autocomplete="email" id="d-email" maxlength="160" placeholder="vous@exemple.fr" required="" type="email"/></div>
-<div class="devis-field"><label for="d-project">Votre besoin *</label><select id="d-project" required=""><option>Audit de performance</option><option>Suivi de gestion</option><option>Restructuration</option><option>Application web / PWA</option><option>Logiciel métier</option><option>Site internet</option><option>Automatisation / IA</option><option>Autre</option></select></div>
+<div class="devis-field"><label for="d-project">Votre besoin *</label><select id="d-project" required="">
+  <option value="" selected disabled>Sélectionnez votre besoin</option>
+  <option>Audit de performance</option>
+  <option>Suivi de gestion</option>
+  <option>Restructuration d’entreprise</option>
+  <option>Création de logiciel métier sur mesure</option>
+  <option>Informations sur un logiciel SaaS AXEPHIR</option>
+  <option>Autre demande</option>
+</select></div>
 <div class="devis-field"><label for="d-budget">Budget indicatif (facultatif)</label><select id="d-budget"><option value="Non défini">Je ne sais pas encore</option><option>Moins de 1 000 €</option><option>1 000 à 3 000 €</option><option>Plus de 3 000 €</option></select></div>
 <div class="devis-field"><label for="d-delay">Délai souhaité (facultatif)</label><select id="d-delay"><option value="À définir">À définir</option><option>Dès que possible</option><option>Dans 1 à 3 mois</option><option>Plus tard</option></select></div></div>
 <div class="devis-field"><label for="d-desc">Votre situation et vos objectifs *</label><textarea id="d-desc" maxlength="4000" placeholder="Votre situation, vos objectifs et vos besoins..." required="" rows="5"></textarea></div>
@@ -498,4 +506,18 @@ if (form) form.addEventListener('submit', async event => {
     button.textContent = 'Envoyer ma demande';
   }
 });
-</script><script>const besoin=new URLSearchParams(location.search).get('besoin');const choix={audit:'Audit de performance',suivi:'Suivi de gestion',restructuration:'Restructuration',saas:'Logiciel métier'};if(choix[besoin]){document.getElementById('d-project').value=choix[besoin];document.getElementById('d-type').value='Professionnel';}</script></body></html>
+</script><script>
+{
+  const besoin = new URLSearchParams(location.search).get('besoin');
+  const choix = new Map([
+    ['audit', 'Audit de performance'],
+    ['suivi', 'Suivi de gestion'],
+    ['restructuration', 'Restructuration d’entreprise'],
+    ['saas', 'Informations sur un logiciel SaaS AXEPHIR']
+  ]);
+  if (choix.has(besoin)) {
+    document.getElementById('d-project').value = choix.get(besoin);
+    document.getElementById('d-type').value = 'Professionnel';
+  }
+}
+</script></body></html>
