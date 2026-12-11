@@ -76,7 +76,7 @@ function render(){
   const relance=!d?'—':!active(x)?`<span class="followup-done">${esc(d)} · Clôturé</span>`:d<today?`<span class="followup-late">${esc(d)} · En retard</span>`:d===today?`<span class="followup-due">${esc(d)} · Aujourd’hui</span>`:esc(d);
   const linked=quotes.filter(q=>q.demandeId===x.id);
   const linkedLabel=linked.length?`${linked.length} devis`:'Aucun devis';
-  return `<tr><td>${esc(x.date)}</td><td><b>${esc(x.name)}</b><small>${esc(x.email)}</small><small>${esc(x.type)}</small></td><td>${esc(x.project)}<small>${esc(x.source)}</small></td><td>${esc(budgetLabel(x.budget))}</td><td><span class="status">${esc(x.status)}</span></td><td><button class="secondary" data-quote="${esc(x.id)}" title="Ouvrir les devis associés">${esc(linkedLabel)}</button></td><td>${relance}</td><td><div class="rowbuttons"><button class="secondary" data-edit="${esc(x.id)}">Modifier</button><button class="secondary" data-quote="${esc(x.id)}">Devis</button>${linked.some(q=>q.status==='Accepté')?`<button class="secondary" data-invoice="${esc(x.id)}">Facturer</button>`:''}<button class="danger" data-delete="${esc(x.id)}">Supprimer</button></div></td></tr>`;
+  return `<tr><td>${esc(x.date)}</td><td><b>${esc(x.name)}</b><small>${esc(x.email)}</small><small>${esc(x.type)}</small></td><td>${esc(x.project)}<small>${esc(x.source)}</small></td><td>${esc(budgetLabel(x.budget))}</td><td><span class="status">${esc(x.status)}</span></td><td><button class="secondary" data-quote="${esc(x.id)}" title="Ouvrir les devis associés">${esc(linkedLabel)}</button></td><td>${relance}</td><td><div class="rowbuttons"><button class="secondary" data-edit="${esc(x.id)}">Modifier</button>${x.type==="Professionnel"?`<button class="secondary" data-prediag="${esc(x.id)}">Prédiagnostic</button>`:""}<button class="secondary" data-quote="${esc(x.id)}">Devis</button>${linked.some(q=>q.status==='Accepté')?`<button class="secondary" data-invoice="${esc(x.id)}">Facturer</button>`:''}<button class="danger" data-delete="${esc(x.id)}">Supprimer</button></div></td></tr>`;
  }).join(''):'<tr><td colspan="8" class="empty">Aucune demande à afficher.</td></tr>';
 }
 function openForm(id){
@@ -125,6 +125,7 @@ $('form').onsubmit=async e=>{
 $('openQuotes').onclick=()=>window.open('devis.html','_blank');
 $('openInvoices').onclick=()=>window.open('factures.html','_blank');
 $('rows').onclick=async e=>{
+ const pre=e.target.closest('[data-prediag]');if(pre){location.href='axephir-prediagnostic.html?demande='+encodeURIComponent(pre.dataset.prediag);return;}
  const quote=e.target.closest('[data-quote]');if(quote){window.open('devis.html?demande='+encodeURIComponent(quote.dataset.quote),'_blank');return;}
  const invoice=e.target.closest('[data-invoice]');if(invoice){window.open('factures.html?demande='+encodeURIComponent(invoice.dataset.invoice),'_blank');return;}
   const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');
