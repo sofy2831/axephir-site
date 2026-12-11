@@ -43,9 +43,9 @@ function printReport(client){
  const make=(tag,t,parent=d.body,cls)=>{const e=d.createElement(tag);if(t!==undefined)e.textContent=t;if(cls)e.className=cls;parent.append(e);return e};
  const add=(label,value,parent=d.body)=>{if(!present(value))return;const p=make('p',undefined,parent);make('b',label+' : ',p);p.append(d.createTextNode(String(value)))};
  const head=make('header');const logo=make('img',undefined,head);logo.src=new URL('axephir-logo.png',location.href).href;logo.alt='AXEPHIR';const brand=make('div',undefined,head);make('strong','AXEPHIR · Expertise TPE & PME',brand);make('p','Conseil · Audit · Restructuration',brand);make('p',client?'Document destiné au dirigeant':'DOCUMENT INTERNE CONFIDENTIEL',brand,'note');
- make('h1',client?'Synthèse du premier entretien':'Rapport de prédiagnostic');make('h3',v.s0_0||$('company').textContent);add('Référence',id);add('Date de l’entretien',v.s0_19||'Non renseignée');add('Date d’édition',new Date().toLocaleDateString('fr-FR'));
+ make('h1',client?'Synthèse du premier entretien':'Rapport de prédiagnostic');make('h3',v.s0_0||$('company').textContent);add('Date de l’entretien',v.s0_19||'Non renseignée');add('Date d’édition',new Date().toLocaleDateString('fr-FR'));
  const summary=make('div',undefined,d.body,'summary');add('Mission envisagée',v.s7_4,summary);if(!client)add('Niveau de priorité',v.s7_3,summary);add('Honoraires proposés',present(v.s7_5)?money(v.s7_5):'',summary);
- if(client){make('h2','Synthèse et objectifs de la mission');make('p',v.s7_8||'Synthèse à compléter avant transmission.');make('p','Ce prédiagnostic repose sur les informations communiquées lors du premier entretien. Il ne constitue pas un audit approfondi, une certification des comptes ni un engagement contractuel.',d.body,'note')}
+ if(client){make('h2','Synthèse et objectifs de la mission');make('p',v.s7_8||'Synthèse à compléter avant transmission.');if([v.f6_0,v.f6_1,v.f6_2].some(n=>typeof n==='number'&&Number.isFinite(n))){ratios();const graph=$('ratios').querySelector('svg');if(graph){const block=make('div',undefined,d.body,'chart');make('h2','Évolution du résultat net',block);const copy=d.importNode(graph,true);copy.style.maxHeight='165px';block.append(copy);make('p','Données communiquées, à confirmer sur pièces.',block,'note')}}make('p','Ce prédiagnostic repose sur les informations communiquées lors du premier entretien. Il ne constitue pas un audit approfondi, une certification des comptes ni un engagement contractuel.',d.body,'note')}
  else{
  sections.forEach(([title,labels],i)=>{
  const has=i===1?labels.some((_,k)=>[0,1,2].some(j=>present(v['f'+k+'_'+j]))):labels.some((_,k)=>present(v['s'+i+'_'+k]));
@@ -58,7 +58,7 @@ function printReport(client){
  make('p','Les données déclarées restent à confirmer sur pièces. Ce document ne constitue pas un audit approfondi.',d.body,'note');
  }
  const foot=make('footer');make('strong','AXEPHIR — Expertise TPE & PME',foot);make('p','contact@axe-dossier.fr · axephir.axe-dossier.fr',foot);
- const print=()=>{w.focus();w.print()};if(logo.complete)print();else{logo.onload=print;logo.onerror=print}
+ w.addEventListener('afterprint',()=>w.close(),{once:true});const print=()=>{w.focus();w.print()};if(logo.complete)print();else{logo.onload=print;logo.onerror=print}
 }
 $('print').onclick=()=>printReport(false);$('client').onclick=()=>printReport(true);
 </script></body></html>
