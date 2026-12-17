@@ -511,6 +511,7 @@ if (form) form.addEventListener('submit', async event => {
       notes: ''
     };
     await addDoc(collection(db, 'demandes'), payload);
+    document.dispatchEvent(new Event('axephir:demande-envoyee'));
     form.reset();
     help.textContent = 'Votre demande a bien été enregistrée. Nous vous recontacterons par email.';
     help.style.color = '#176b42';
@@ -537,4 +538,4 @@ if (form) form.addEventListener('submit', async event => {
     document.getElementById('d-type').value = 'Professionnel';
   }
 }
-</script></body></html>
+</script><script src="/axephir-tracking.js" defer></script></body></html>
