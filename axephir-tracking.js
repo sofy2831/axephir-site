@@ -3,12 +3,16 @@
   'use strict';
   if (location.origin !== 'https://axephir.axe-dossier.fr') return;
   const endpoint = 'https://europe-west1-axephir-developpeur.cloudfunctions.net/collecterStatsAcquisition';
-  const consentKey = 'axephir_stats_consent';
+  const consentKey = 'axephir_stats_consent_v2';
+  const consentDuration = 180 * 86400000;
   const allowed = new Set(['direct','google','chatgpt','instagram','linkedin','facebook','bing','email','autre','interne']);
   const page = location.pathname === '/' ? 'index.html' : location.pathname.split('/').pop();
   let active = false;
   function storageGet(key) { try { return localStorage.getItem(key); } catch { return null; } }
-  function storageSet(key, value) { try { localStorage.setItem(key, value); } catch {} }
+  function preference() {
+    try { const v=JSON.parse(storageGet(consentKey)); return v && ['yes','no'].includes(v.choice) && Number.isFinite(v.at) && v.at<=Date.now() && Date.now()-v.at<consentDuration ? v.choice : null; } catch { return null; }
+  }
+  function savePreference(choice) { try { localStorage.setItem(consentKey,JSON.stringify({choice,at:Date.now()})); return preference()===choice; } catch { return false; } }
   function source() {
     const params = new URLSearchParams(location.search);
     const raw = (params.get('utm_source') || params.get('src') || '').toLowerCase();
@@ -34,7 +38,7 @@
   }
   let acquisition;
   function send(event) {
-    if (!active || storageGet(consentKey)==='no') return;
+    if (!active || preference()!=='yes') return;
     if (!acquisition) acquisition=source();
     const payload=JSON.stringify({page,source:acquisition,event,test:storageGet('axephir_stats_test')==='1'});
     try {
@@ -51,15 +55,15 @@
     if(document.getElementById('axephir-stats-consent'))return;
     const box=document.createElement('section');box.id='axephir-stats-consent';box.setAttribute('aria-label','Choix de mesure d’audience');
     box.style.cssText='position:fixed;z-index:10000;bottom:16px;left:16px;right:16px;max-width:550px;background:white;color:#102b50;border:1px solid #cddbe7;box-shadow:0 5px 25px #082b5733;border-radius:12px;padding:16px;font:14px/1.5 system-ui';
-    const p=document.createElement('p');p.textContent='Acceptez-vous la mesure d’audience facultative ? Elle compte les pages vues et les actions, sans identifiant individuel. Vous pouvez modifier votre choix à tout moment.';box.append(p);
+    const p=document.createElement('p');p.textContent='Acceptez-vous la mesure d’audience facultative ? AXEPHIR compte les pages vues, la provenance du trafic et les actions de contact, sans identifiant individuel. Votre choix est mémorisé pendant 180 jours. Vous pouvez le modifier à tout moment via « Mesure d’audience » en bas de page.';box.append(p);
     for(const [label,value] of [['Accepter','yes'],['Refuser','no']]){
-      const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:5px 6px 5px 0;padding:9px 16px;font:inherit;border:1px solid #082b57;border-radius:7px;background:'+(value==='yes'?'#082b57;color:white':'white;color:#082b57');
-      b.onclick=()=>{storageSet(consentKey,value);if(value==='yes')enable();else{active=false;try{sessionStorage.removeItem('axephir_stats_source')}catch{}} box.remove();};box.append(b);
+      const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='margin:5px 6px 5px 0;padding:9px 16px;font:inherit;border:1px solid #082b57;border-radius:7px;background:'+'#082b57;color:white';
+      b.onclick=()=>{const saved=savePreference(value);if(value==='yes'&&saved)enable();else{active=false;acquisition=undefined;try{sessionStorage.removeItem('axephir_stats_source')}catch{}} box.remove();};box.append(b);
     }
     const a=document.createElement('a');a.href='/confidentialite.html';a.textContent='Confidentialité';a.style.cssText='display:inline-block;margin:5px;color:#0a4478';box.append(a);document.body.append(box);
   }
   settings.onclick=prompt;
-  const pref=storageGet(consentKey);if(pref==='yes')enable();else if(pref!=='no')prompt();
+  const pref=preference();if(pref==='yes')enable();else if(pref!=='no')prompt();
   document.addEventListener('click',e=>{
     const a=e.target.closest?.('a[href]');if(!a)return;
     const href=a.getAttribute('href')||'';
